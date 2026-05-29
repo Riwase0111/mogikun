@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>もぎくん</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#3b82f6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="もぎくん">
+</head>
+<body>
+
+  <!-- 試験選択画面 -->
+  <div id="examSelect" class="screen">
+    <div class="hero">
+
+      <div class="logo">もぎくん</div>
+      <h1>資格試験<br>対策アプリ</h1>
+      <p class="hero-sub">試験を選択して学習をはじめましょう</p>
+    </div>
+    <div id="resumeBanner" class="resume-banner hidden">
+      <div class="resume-info">
+        <span id="resumeLabel">前回の続きがあります</span>
+      </div>
+      <div class="resume-actions">
+        <button class="btn-primary" id="resumeBtn">続きから再開</button>
+        <button class="btn-secondary" id="discardBtn">削除</button>
+      </div>
+    </div>
+    <div id="examCards" class="card-grid"></div>
+    <div id="historySection" class="history-section hidden">
+      <h3 class="history-title">過去のスコア</h3>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <!-- モード選択画面 -->
+  <div id="modeSelect" class="screen hidden">
+    <div class="page-header">
+      <button class="back-btn" id="backFromMode">← 戻る</button>
+      <div class="page-title">
+        <span id="modeExamTitle"></span>
+        <small>モードを選択してください</small>
+      </div>
+    </div>
+    <div class="mode-grid" id="modeGrid">
+      <div class="mode-card" id="modeTopicBtn">
+        <div class="mode-icon">📚</div>
+        <h3>分野別</h3>
+        <p>特定の分野を集中して学習する</p>
+      </div>
+      <div class="mode-card" id="modeFullBtn">
+        <div class="mode-icon">🎯</div>
+        <h3>本番形式</h3>
+        <p>実際の出題割合で60問に挑戦する</p>
+      </div>
+      <div class="mode-card mode-card--wrong hidden" id="modeWrongBtn">
+        <div class="mode-icon">🔥</div>
+        <h3>苦手問題</h3>
+        <p id="wrongCountText">間違えた問題を重点学習</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分野選択画面 -->
+  <div id="topicSelect" class="screen hidden">
+    <div class="page-header">
+      <button class="back-btn" id="backFromTopic">← 戻る</button>
+      <div class="page-title">
+        分野を選択
+        <small>学習したい分野を選んでください</small>
+      </div>
+    </div>
+    <div id="resumeBannerTopic" class="resume-banner hidden">
+      <div class="resume-info">
+        <span id="resumeLabelTopic"></span>
+      </div>
+      <div class="resume-actions">
+        <button class="btn-primary" id="resumeBtnTopic">続きから再開</button>
+        <button class="btn-secondary" id="discardBtnTopic">削除</button>
+      </div>
+    </div>
+    <div id="topicList" class="topic-list"></div>
+  </div>
+
+  <!-- 中断モーダル -->
+  <div id="pauseModal" class="modal-overlay hidden">
+    <div class="modal">
+      <p class="modal-title">中断しますか？</p>
+      <p class="modal-sub">現在の進捗は失われます</p>
+      <div class="modal-actions">
+        <button class="btn-primary" id="modalContinue">続ける</button>
+        <button class="btn-secondary" id="modalPause">中断（分野選択へ）</button>
+        <button class="btn-danger" id="modalQuit">やめる（トップへ）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- クイズ画面 -->
+  <div id="quizScreen" class="screen hidden">
+    <div class="quiz-header">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="quiz-meta">
+        <span class="question-counter">問題 <span id="currentNum">1</span> / <span id="totalNum">60</span></span>
+        <span class="question-type" id="questionType"></span>
+        <span class="timer hidden" id="timer"></span>
+        <button class="pause-btn" id="pauseBtn">中断</button>
+      </div>
+    </div>
+    <div class="quiz-body">
+      <div class="question-text" id="questionText"></div>
+      <div class="choices" id="choices"></div>
+      <div class="explanation hidden" id="explanation"></div>
+      <button class="next-btn hidden" id="nextBtn">次の問題へ →</button>
+    </div>
+  </div>
+
+  <!-- 結果画面 -->
+  <div id="resultsScreen" class="screen hidden">
+    <div class="results-container">
+      <p class="results-title">結果発表</p>
+      <div class="score-circle" id="scoreCircle">
+        <div class="score-percentage" id="scorePercentage"></div>
+        <div class="score-detail" id="scoreDetail"></div>
+      </div>
+
+      <div class="pass-fail-label" id="passFailLabel"></div>
+      <div class="pass-line-info" id="passLineInfo"></div>
+      <div id="topicBreakdown" class="topic-breakdown hidden"></div>
+      <div class="result-actions">
+        <button class="btn-secondary" id="backToTopBtn">トップへ戻る</button>
+        <button class="btn-primary" id="retryBtn">もう一度</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/certified-admin.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Service Workerを登録
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./service-worker.js');
+    }
+  </script>
+</body>
+</html>
